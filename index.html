@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WAGER // Weapon SFX</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Saira+Condensed:wght@500;600;700&family=Sora:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --void:#07080b; --gun:#0f131b; --steel:#171c26; --line:rgba(255,255,255,.07);
+  --bone:#edeae2; --ash:#8b919e; --dim:#565d6b;
+  --signal:#ff5e2e; --ember:#ff9248; --tracer:#46b0ff;
+  --glow:0 0 30px rgba(255,94,46,.45);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--void);color:var(--bone);font-family:'Sora',system-ui,sans-serif;line-height:1.6;overflow-x:hidden;cursor:default}
+::selection{background:var(--signal);color:#0a0a0a}
+
+/* atmosphere layers (parallax) */
+.bg{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.bg-glow{position:absolute;top:-20%;left:50%;width:120vw;height:90vh;transform:translateX(-50%);
+  background:radial-gradient(closest-side,rgba(255,94,46,.16),rgba(255,94,46,.04) 45%,transparent 70%);will-change:transform}
+.bg-glow2{position:absolute;bottom:-30%;right:-10%;width:80vw;height:80vh;
+  background:radial-gradient(closest-side,rgba(70,176,255,.07),transparent 70%);will-change:transform}
+.bg-grid{position:absolute;inset:-50% 0;background-image:
+  linear-gradient(rgba(255,255,255,.03) 1px,transparent 1px),
+  linear-gradient(90deg,rgba(255,255,255,.03) 1px,transparent 1px);
+  background-size:54px 54px;mask-image:radial-gradient(circle at 50% 30%,#000,transparent 80%);will-change:transform}
+.bg-grain{position:absolute;inset:0;opacity:.045;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='150'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.orb{position:absolute;width:6px;height:6px;border-radius:50%;background:var(--ember);box-shadow:var(--glow);opacity:.5;will-change:transform}
+
+/* scroll progress + cursor */
+.progress{position:fixed;top:0;left:0;height:2px;width:0;background:linear-gradient(90deg,var(--ember),var(--signal));z-index:99;box-shadow:var(--glow)}
+.cursor{position:fixed;top:0;left:0;width:380px;height:380px;border-radius:50%;pointer-events:none;z-index:1;transform:translate(-50%,-50%);
+  background:radial-gradient(closest-side,rgba(255,94,46,.10),transparent 70%);transition:opacity .3s;will-change:transform}
+
+.shell{position:relative;z-index:2;max-width:1080px;margin:0 auto;padding:0 28px}
+
+/* reveal */
+.reveal{opacity:0;transform:translateY(46px);filter:blur(14px);transition:opacity .9s cubic-bezier(.2,.7,.2,1),transform .9s cubic-bezier(.2,.7,.2,1),filter .9s ease}
+.reveal.in{opacity:1;transform:none;filter:blur(0)}
+.d1{transition-delay:.08s}.d2{transition-delay:.16s}.d3{transition-delay:.24s}.d4{transition-delay:.32s}.d5{transition-delay:.4s}.d6{transition-delay:.48s}
+
+/* HERO */
+.hero{min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:120px 28px 80px;position:relative;z-index:2;max-width:1080px;margin:0 auto}
+.kick{font-family:'JetBrains Mono',monospace;font-size:13px;letter-spacing:.4em;text-transform:uppercase;color:var(--signal);display:flex;align-items:center;gap:14px;margin-bottom:30px}
+.kick::before{content:"";width:46px;height:1px;background:var(--signal);box-shadow:var(--glow)}
+.kick .r{color:var(--dim);margin-left:auto;letter-spacing:.25em}
+.title{font-family:'Anton',sans-serif;font-weight:400;font-size:clamp(96px,22vw,260px);line-height:.82;letter-spacing:.01em;text-transform:uppercase;display:flex;flex-wrap:wrap}
+.title .ltr{display:inline-block;opacity:0;filter:blur(22px);transform:translateY(.18em);
+  background:linear-gradient(180deg,#fff,#c4c8d0 55%,#71777f);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.title .ltr.k{background:linear-gradient(180deg,var(--ember),var(--signal));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.go .title .ltr{animation:assemble .95s cubic-bezier(.2,.85,.25,1) forwards}
+@keyframes assemble{to{opacity:1;filter:blur(0);transform:none}}
+.subline{margin-top:26px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.subline .tag{font-family:'Saira Condensed',sans-serif;font-weight:600;font-size:clamp(18px,3vw,28px);letter-spacing:.18em;text-transform:uppercase;color:var(--bone)}
+.subline .slash{color:var(--signal)}
+.lede{margin-top:30px;max-width:60ch;font-size:17px;color:#c3c7d0}
+.lede b{color:#fff}
+.scrollcue{margin-top:54px;font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:var(--dim);display:flex;align-items:center;gap:10px}
+.scrollcue .dot{width:7px;height:7px;border-radius:50%;background:var(--signal);box-shadow:var(--glow);animation:pulse 1.8s infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.3;transform:scale(.7)}}
+
+/* STATS */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;padding:30px 0 10px}
+.stat{background:linear-gradient(180deg,var(--gun),#0b0e14);border:1px solid var(--line);padding:26px 22px;position:relative;overflow:hidden}
+.stat::before{content:"";position:absolute;top:0;left:0;width:100%;height:2px;background:linear-gradient(90deg,var(--signal),transparent)}
+.stat .n{font-family:'Anton',sans-serif;font-size:clamp(44px,6vw,68px);line-height:.9;color:var(--bone)}
+.stat .n .u{color:var(--signal)}
+.stat .l{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--ash);margin-top:12px}
+.stat .cn{position:absolute;bottom:10px;right:11px;width:12px;height:12px;border-right:1px solid rgba(255,94,46,.4);border-bottom:1px solid rgba(255,94,46,.4)}
+
+/* SECTIONS */
+.sec{padding:96px 0;position:relative}
+.eyebrow{font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.32em;text-transform:uppercase;color:var(--signal);margin-bottom:16px}
+.h2{font-family:'Saira Condensed',sans-serif;font-weight:700;font-size:clamp(40px,7vw,84px);line-height:.95;text-transform:lowercase;letter-spacing:.005em;color:var(--bone)}
+.h2 .o{color:var(--signal)}
+.lead{margin-top:22px;max-width:64ch;font-size:16.5px;color:#bdc2cc}
+.lead b{color:#fff}
+
+.split{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:42px}
+.card{background:linear-gradient(180deg,var(--gun),#0b0e14);border:1px solid var(--line);padding:30px 30px 34px;position:relative}
+.card .ct{font-family:'Saira Condensed',sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:.06em;font-size:24px;display:flex;justify-content:space-between;align-items:baseline;margin-bottom:18px}
+.card .ct .qty{font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--signal)}
+.card ul{list-style:none}
+.card li{padding:9px 0 9px 26px;position:relative;color:#cfd3db;border-bottom:1px solid rgba(255,255,255,.04)}
+.card li:last-child{border-bottom:none}
+.card li::before{content:"";position:absolute;left:3px;top:17px;width:7px;height:7px;background:var(--signal);transform:rotate(45deg);box-shadow:var(--glow)}
+.card .note{margin-top:18px;padding-top:16px;border-top:1px solid var(--line);font-size:14px;color:var(--ash)}
+.card .note b{color:var(--bone)}
+
+.reuse{margin-top:40px;display:grid;gap:2px;border:1px solid var(--line)}
+.row{display:grid;grid-template-columns:64px 1fr;background:var(--gun);align-items:start;transition:background .3s}
+.row:hover{background:var(--steel)}
+.row .num{font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--signal);padding:22px 0 0 20px}
+.row .txt{padding:20px 24px;font-size:15.5px;color:#cfd3db}
+.row .txt b{color:#fff}
+
+/* breakdown */
+.grid-b{margin-top:42px;border:1px solid var(--line)}
+.brow{display:grid;grid-template-columns:1.4fr 1fr .9fr;border-bottom:1px solid var(--line)}
+.brow:last-child{border-bottom:none}
+.brow:hover{background:rgba(255,94,46,.04)}
+.bhead{background:#0a0d13}
+.bhead .bc{color:var(--signal);font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.16em;text-transform:uppercase}
+.bc{padding:15px 20px;font-size:14.5px;color:#cfd3db}
+.bc.k{font-family:'JetBrains Mono',monospace;color:var(--ember)}
+
+/* outro */
+.outro{padding:100px 0 130px}
+.outro .big{font-family:'Saira Condensed',sans-serif;font-weight:700;text-transform:lowercase;font-size:clamp(34px,6vw,64px);line-height:1;color:var(--bone)}
+.ask{margin-top:34px;display:flex;gap:14px;flex-wrap:wrap}
+.pill{border:1px solid var(--line);background:var(--gun);padding:16px 22px;font-size:15px;color:#cfd3db}
+.pill b{color:var(--signal);font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.1em;display:block;margin-bottom:5px;text-transform:uppercase}
+.foot{margin-top:60px;padding-top:24px;border-top:1px solid var(--line);font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--dim);display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+.foot b{color:var(--signal)}
+
+@media(max-width:760px){
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .split{grid-template-columns:1fr}
+  .brow{grid-template-columns:1.3fr 1fr;font-size:13px}
+  .brow .bc:nth-child(3){display:none}
+}
+@media(prefers-reduced-motion:reduce){
+  .reveal{opacity:1!important;transform:none!important;filter:none!important}
+  .go .title .ltr{animation:none!important;opacity:1!important;filter:none!important;transform:none!important}
+  .cursor,.orb{display:none}
+  html{scroll-behavior:auto}
+}
+</style>
+</head>
+<body>
+
+<div class="progress" id="prog"></div>
+<div class="cursor" id="cursor"></div>
+
+<div class="bg">
+  <div class="bg-grid" data-par="0.18"></div>
+  <div class="bg-glow" data-par="0.30"></div>
+  <div class="bg-glow2" data-par="0.22"></div>
+  <div class="orb" data-par="0.6" style="top:24%;left:14%"></div>
+  <div class="orb" data-par="0.9" style="top:38%;left:82%"></div>
+  <div class="orb" data-par="0.45" style="top:66%;left:30%"></div>
+  <div class="orb" data-par="1.1" style="top:78%;left:68%"></div>
+  <div class="bg-grain"></div>
+</div>
+
+<header class="hero">
+  <div class="kick reveal">Sound Design Brief <span class="r">// SFX SCOPE</span></div>
+  <h1 class="title" id="title" aria-label="WAGER"></h1>
+  <div class="subline reveal d2">
+    <span class="tag">Weapon SFX</span><span class="slash">//</span><span class="tag">91 guns + melees</span>
+  </div>
+  <p class="lede reveal d3">hey, thanks for taking a look! im building a competitive roblox fps (viewmodel based pvp) called WAGER and im looking for someone to handle the <b>weapon sounds</b>. heres the whole scope, laid out so its easy to see. whenever you get a sec, lmk your rate plus a rough timeframe. no rush at all.</p>
+  <div class="scrollcue reveal d4"><span class="dot"></span> scroll for the full scope</div>
+</header>
+
+<main class="shell">
+
+  <section class="sec" style="padding-top:20px">
+    <div class="stats">
+      <div class="stat reveal"><div class="n" data-count="91">0</div><div class="l">weapons total</div><span class="cn"></span></div>
+      <div class="stat reveal d1"><div class="n" data-count="59">0</div><div class="l">guns</div><span class="cn"></span></div>
+      <div class="stat reveal d2"><div class="n" data-count="32">0</div><div class="l">melees</div><span class="cn"></span></div>
+      <div class="stat reveal d3"><div class="n" data-count="41">0</div><div class="l">primaries</div><span class="cn"></span></div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="eyebrow reveal">01 — the roster</div>
+    <h2 class="h2 reveal d1">what's in <span class="o">the game</span></h2>
+    <p class="lead reveal d2">91 weapons total. <b>59 guns</b> (41 primaries + 18 secondaries) and <b>32 melees</b>. theyre grouped into families (DMRs, snipers, ARs, SMGs, and so on). most weapons share their sounds within their family, but a chunk of them get fully unique fire + idle (more on that below). melees are their own thing, they swing instead of fire.</p>
+  </section>
+
+  <section class="sec" style="padding-top:0">
+    <div class="eyebrow reveal">02 — what each one needs</div>
+    <h2 class="h2 reveal d1">guns <span class="o">vs</span> melees</h2>
+    <div class="split">
+      <div class="card reveal d2">
+        <div class="ct">guns <span class="qty">x59</span></div>
+        <ul>
+          <li>equip (switching to the gun)</li>
+          <li>draw / pull-out</li>
+          <li>inspect</li>
+          <li>fire</li>
+        </ul>
+        <div class="note">a chunk of the guns also get a <b>unique fire + a unique idle</b> on top of this. more on those just below.</div>
+      </div>
+      <div class="card reveal d3">
+        <div class="ct">melees <span class="qty">x32</span></div>
+        <ul>
+          <li>equip</li>
+          <li>draw / pull-out</li>
+          <li>inspect</li>
+          <li>swing / attack</li>
+        </ul>
+        <div class="note">melees have <b>no fire</b> and <b>no idle</b>. they swing instead.</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="eyebrow reveal">03 — the part that keeps it simple</div>
+    <h2 class="h2 reveal d1">not 91 <span class="o">from scratch</span></h2>
+    <p class="lead reveal d2">honestly a lot of this repeats, so its really not 91 separate jobs:</p>
+    <div class="reuse reveal d3">
+      <div class="row"><div class="num">A</div><div class="txt"><b>equip, draw + inspect</b> are basically one base swoop reused across everything, just retimed per weapon.</div></div>
+      <div class="row"><div class="num">B</div><div class="txt"><b>gun fire is shared per family</b> (one base AR fire, one sniper fire, one smg fire, etc) for the secondaries, not a new one every time.</div></div>
+      <div class="row"><div class="num">C</div><div class="txt"><b>melee swings reuse a base too,</b> just retimed across the 32.</div></div>
+      <div class="row"><div class="num">D</div><div class="txt"><b>the real unique work is 41 guns</b> that each need their own fire + their own idle. theyre a mix of primaries and secondaries (the 41 lining up with the primary count is just a coincidence, its not tied to it).</div></div>
+      <div class="row"><div class="num">E</div><div class="txt"><b>those same 41 also have a special vfx on them.</b> another artist's handling the actual vfx, just not the sound, so the idle is basically an ambient aura loop to sit under that effect.</div></div>
+    </div>
+    <p class="lead reveal d4">so when you boil it down its a small base library plus 41 guns that need the custom fire + idle, not 91 from scratch.</p>
+  </section>
+
+  <section class="sec" style="padding-top:0">
+    <div class="eyebrow reveal">04 — the breakdown</div>
+    <h2 class="h2 reveal d1">at a <span class="o">glance</span></h2>
+    <div class="grid-b reveal d2">
+      <div class="brow bhead"><div class="bc">sound</div><div class="bc">applies to</div><div class="bc">how many</div></div>
+      <div class="brow"><div class="bc">equip / draw / inspect</div><div class="bc">all 91 weapons</div><div class="bc k">1 base set</div></div>
+      <div class="brow"><div class="bc">fire — shared</div><div class="bc">most guns, per family</div><div class="bc k">~6–8</div></div>
+      <div class="brow"><div class="bc">fire — unique</div><div class="bc">41 guns (primaries + secondaries)</div><div class="bc k">41</div></div>
+      <div class="brow"><div class="bc">idle — aura (for the vfx)</div><div class="bc">those same 41 guns</div><div class="bc k">41</div></div>
+      <div class="brow"><div class="bc">swing / attack</div><div class="bc">32 melees</div><div class="bc k">1 base set</div></div>
+    </div>
+  </section>
+
+  <section class="sec outro">
+    <div class="eyebrow reveal">05 — your part</div>
+    <div class="big reveal d1">what i'd need <span style="color:var(--signal)">from you</span></div>
+    <div class="ask">
+      <div class="pill reveal d2"><b>your rate</b>however you like to price it, a whole-package number is easiest on my end</div>
+      <div class="pill reveal d3"><b>a rough timeframe</b>just a ballpark, no pressure</div>
+    </div>
+    <p class="lead reveal d4">payment's flexible (paypal or robux) and we can sort out the terms when we chat. happy to walk through any of it or answer whatever, just reach out.</p>
+    <div class="foot reveal d5"><div>WAGER <b>//</b> weapon sfx</div><div>91 weapons · 59 guns · 32 melees</div></div>
+  </section>
+
+</main>
+
+<script>
+(function(){
+  const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // build hero letters with motion-blur assemble
+  const word='WAGER', t=document.getElementById('title');
+  [...word].forEach((c,i)=>{const s=document.createElement('span');s.className='ltr'+(i>=0?'':'');s.textContent=c;s.style.setProperty('--i',i);s.style.animationDelay=(0.25+i*0.085)+'s';if(c==='R'||c==='A'&&i===1){};t.appendChild(s);});
+  // accent the last letter
+  t.lastChild.classList.add('k');
+  requestAnimationFrame(()=>document.body.classList.add('go'));
+
+  // reveal on scroll
+  const io=new IntersectionObserver((es)=>{es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');if(e.target.querySelector('[data-count]')||e.target.hasAttribute('data-count'))startCounts(e.target);io.unobserve(e.target);}})},{threshold:.2,rootMargin:'0px 0px -8% 0px'});
+  document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+
+  // count-up
+  function startCounts(scope){
+    const els = scope.matches&&scope.matches('[data-count]')?[scope]:scope.querySelectorAll('[data-count]');
+    els.forEach(el=>{
+      const target=+el.dataset.count; if(RM){el.textContent=target;return;}
+      const dur=1300, t0=performance.now();
+      (function tick(now){
+        const p=Math.min((now-t0)/dur,1), e=1-Math.pow(1-p,3);
+        el.textContent=Math.round(target*e);
+        if(p<1)requestAnimationFrame(tick);
+      })(t0);
+    });
+  }
+
+  // parallax + motion blur on scroll velocity + progress bar
+  const layers=[...document.querySelectorAll('[data-par]')];
+  const prog=document.getElementById('prog');
+  let lastY=scrollY, vel=0, ticking=false;
+  function frame(){
+    const y=scrollY;
+    vel += ((y-lastY)-vel)*0.3; lastY=y;
+    const blur=RM?0:Math.min(Math.abs(vel)*0.12,7);
+    layers.forEach(l=>{const f=parseFloat(l.dataset.par);
+      l.style.transform='translate3d(0,'+(-y*f)+'px,0)';
+      l.style.filter = blur>0.4 ? 'blur('+blur.toFixed(2)+'px)' : 'none';
+    });
+    const h=document.documentElement.scrollHeight-innerHeight;
+    prog.style.width=(h>0?(y/h*100):0)+'%';
+    ticking=false;
+  }
+  addEventListener('scroll',()=>{if(!ticking){ticking=true;requestAnimationFrame(frame);}},{passive:true});
+  frame();
+
+  // cursor glow
+  if(!RM && matchMedia('(pointer:fine)').matches){
+    const cur=document.getElementById('cursor');
+    let cx=innerWidth/2, cy=innerHeight/2, tx=cx, ty=cy;
+    addEventListener('mousemove',e=>{tx=e.clientX;ty=e.clientY;},{passive:true});
+    (function loop(){cx+=(tx-cx)*0.12;cy+=(ty-cy)*0.12;cur.style.transform='translate('+cx+'px,'+cy+'px) translate(-50%,-50%)';requestAnimationFrame(loop);})();
+  } else { document.getElementById('cursor').style.display='none'; }
+})();
+</script>
+</body>
+</html>
